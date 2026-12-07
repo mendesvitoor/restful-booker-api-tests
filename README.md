@@ -30,14 +30,6 @@ npx newman run restful-booker-postman-v2.json
 
 O workflow `.github/workflows/postman-ci.yml` roda a collection com Newman em cada `push` e `pull request` para `main` ou `master`.
 
-Para iniciar manualmente uma nova execução:
-
-1. Abra a aba **Actions** do repositório.
-2. Selecione **Postman Collection Tests**.
-3. Clique em **Run workflow**, escolha a branch `main` e confirme em **Run workflow**.
-
-Para repetir uma execução anterior, abra o run e escolha **Re-run all jobs**. O resultado de cada execução fica registrado no próprio run do Actions.
-
 A pipeline testa a API pública Restful Booker; não há etapa de deploy porque o serviço é de demonstração e não pertence a este projeto. A API e os dados são compartilhados, então a disponibilidade pode variar.
 
 ## Recursos
