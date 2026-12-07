@@ -1,0 +1,3 @@
+# Postman workspace state is local to the desktop app; commit the exported collection instead.
+.postman/
+postman/
