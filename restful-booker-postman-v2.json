@@ -39,6 +39,9 @@
             "exec": [
               "(function () {",
               "pm.test('Status 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Resposta dentro do limite de 5 segundos', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('Corpo contém a confirmação esperada', function () { pm.expect(pm.response.text()).to.eql('Created'); });",
+              "pm.test('Content-Type é texto simples', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/plain'); });",
               "})();"
             ]
           },
@@ -119,6 +122,8 @@
               "const responseData = pm.response.json();",
               "pm.test(\"Resposta contém o ID da reserva\", function () { pm.expect(responseData.bookingid).to.be.a(\"number\"); });",
               "if (responseData.bookingid) pm.collectionVariables.set(\"bookingId\", String(responseData.bookingid));",
+              "if (responseData.booking) { pm.collectionVariables.set('createdFirstname', responseData.booking.firstname); pm.collectionVariables.set('createdLastname', responseData.booking.lastname); pm.collectionVariables.set('createdTotalprice', String(responseData.booking.totalprice)); pm.collectionVariables.set('createdDepositpaid', String(responseData.booking.depositpaid)); pm.collectionVariables.set('createdCheckin', responseData.booking.bookingdates.checkin); pm.collectionVariables.set('createdCheckout', responseData.booking.bookingdates.checkout); pm.collectionVariables.set('createdAdditionalneeds', responseData.booking.additionalneeds); }",
+              "if (responseData.booking) { pm.collectionVariables.set('createdFirstname', responseData.booking.firstname); pm.collectionVariables.set('createdLastname', responseData.booking.lastname); pm.collectionVariables.set('createdTotalprice', String(responseData.booking.totalprice)); pm.collectionVariables.set('createdDepositpaid', String(responseData.booking.depositpaid)); pm.collectionVariables.set('createdCheckin', responseData.booking.bookingdates.checkin); pm.collectionVariables.set('createdCheckout', responseData.booking.bookingdates.checkout); pm.collectionVariables.set('createdAdditionalneeds', responseData.booking.additionalneeds); }",
               "})();"
             ]
           },
@@ -146,10 +151,9 @@
               "(function () {",
               "pm.test(\"Status é 200\", function () { pm.response.to.have.status(200); });",
               "const responseData = pm.response.json();",
-              "pm.test(\"Nome é Postman\", function () { pm.expect(responseData.firstname).to.eql(\"Postman\"); });",
-              "pm.test(\"Sobrenome é Portfolio\", function () { pm.expect(responseData.lastname).to.eql(\"Portfolio\"); });",
-              "pm.test(\"Check-in está correto\", function () { pm.expect(responseData.bookingdates.checkin).to.eql(\"2027-02-10\"); });",
-              "pm.test(\"Check-out está correto\", function () { pm.expect(responseData.bookingdates.checkout).to.eql(\"2027-02-15\"); });",
+              "pm.test('Resposta dentro do limite de 5 segundos', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('Estrutura e tipos da reserva estão corretos', function () { pm.expect(responseData.firstname).to.be.a('string'); pm.expect(responseData.lastname).to.be.a('string'); pm.expect(responseData.totalprice).to.be.a('number'); pm.expect(responseData.depositpaid).to.be.a('boolean'); pm.expect(responseData.bookingdates).to.be.an('object'); pm.expect(responseData.bookingdates.checkin).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(responseData.bookingdates.checkout).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(responseData.additionalneeds).to.be.a('string'); });",
+              "pm.test('Dados correspondem aos enviados na criação', function () { pm.expect(responseData.firstname).to.eql(pm.collectionVariables.get('createdFirstname')); pm.expect(responseData.lastname).to.eql(pm.collectionVariables.get('createdLastname')); pm.expect(responseData.totalprice).to.eql(Number(pm.collectionVariables.get('createdTotalprice'))); pm.expect(responseData.depositpaid).to.eql(pm.collectionVariables.get('createdDepositpaid') === 'true'); pm.expect(responseData.bookingdates.checkin).to.eql(pm.collectionVariables.get('createdCheckin')); pm.expect(responseData.bookingdates.checkout).to.eql(pm.collectionVariables.get('createdCheckout')); pm.expect(responseData.additionalneeds).to.eql(pm.collectionVariables.get('createdAdditionalneeds')); });",
               "})();"
             ]
           },
@@ -191,13 +195,13 @@
               "const checkin = new Date(); checkin.setUTCDate(checkin.getUTCDate() + 30);",
               "const checkout = new Date(checkin); checkout.setUTCDate(checkout.getUTCDate() + 2);",
               "const formatDate = (date) => date.toISOString().slice(0, 10);",
-              "pm.variables.set(\"putFirstName\", \"Postman\" + runId);",
-              "pm.variables.set(\"putLastName\", \"Portfolio\" + runId);",
-              "pm.variables.set(\"putTotalPrice\", String(Math.floor(Math.random() * 900) + 100));",
-              "pm.variables.set(\"putDepositPaid\", Math.random() >= 0.5 ? \"true\" : \"false\");",
-              "pm.variables.set(\"putCheckin\", formatDate(checkin));",
-              "pm.variables.set(\"putCheckout\", formatDate(checkout));",
-              "pm.variables.set(\"putAdditionalNeeds\", \"Request-\" + runId);",
+              "pm.collectionVariables.set(\"putFirstName\", \"Postman\" + runId);",
+              "pm.collectionVariables.set(\"putLastName\", \"Portfolio\" + runId);",
+              "pm.collectionVariables.set(\"putTotalPrice\", String(Math.floor(Math.random() * 900) + 100));",
+              "pm.collectionVariables.set(\"putDepositPaid\", Math.random() >= 0.5 ? \"true\" : \"false\");",
+              "pm.collectionVariables.set(\"putCheckin\", formatDate(checkin));",
+              "pm.collectionVariables.set(\"putCheckout\", formatDate(checkout));",
+              "pm.collectionVariables.set(\"putAdditionalNeeds\", \"Request-\" + runId);",
               "})();"
             ],
             "type": "text/javascript"
@@ -211,12 +215,12 @@
               "pm.test(\"Status é 200\", function () { pm.response.to.have.status(200); });",
               "pm.test(\"Content-Type é JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
               "const responseData = pm.response.json();",
-              "pm.test(\"Nome atualizado dinamicamente\", function () { pm.expect(responseData.firstname).to.eql(pm.variables.get(\"putFirstName\")); });",
-              "pm.test(\"Sobrenome atualizado dinamicamente\", function () { pm.expect(responseData.lastname).to.eql(pm.variables.get(\"putLastName\")); });",
-              "pm.test(\"Preço atualizado dinamicamente\", function () { pm.expect(responseData.totalprice).to.eql(Number(pm.variables.get(\"putTotalPrice\"))); });",
-              "pm.test(\"Status do depósito atualizado\", function () { pm.expect(responseData.depositpaid).to.eql(pm.variables.get(\"putDepositPaid\") === \"true\"); });",
-              "pm.test(\"Datas atualizadas dinamicamente\", function () { pm.expect(responseData.bookingdates.checkin).to.eql(pm.variables.get(\"putCheckin\")); pm.expect(responseData.bookingdates.checkout).to.eql(pm.variables.get(\"putCheckout\")); });",
-              "pm.test(\"Necessidades atualizadas dinamicamente\", function () { pm.expect(responseData.additionalneeds).to.eql(pm.variables.get(\"putAdditionalNeeds\")); });",
+              "pm.test(\"Nome atualizado dinamicamente\", function () { pm.expect(responseData.firstname).to.eql(pm.collectionVariables.get(\"putFirstName\")); });",
+              "pm.test(\"Sobrenome atualizado dinamicamente\", function () { pm.expect(responseData.lastname).to.eql(pm.collectionVariables.get(\"putLastName\")); });",
+              "pm.test(\"Preço atualizado dinamicamente\", function () { pm.expect(responseData.totalprice).to.eql(Number(pm.collectionVariables.get(\"putTotalPrice\"))); });",
+              "pm.test(\"Status do depósito atualizado\", function () { pm.expect(responseData.depositpaid).to.eql(pm.collectionVariables.get(\"putDepositPaid\") === \"true\"); });",
+              "pm.test(\"Datas atualizadas dinamicamente\", function () { pm.expect(responseData.bookingdates.checkin).to.eql(pm.collectionVariables.get(\"putCheckin\")); pm.expect(responseData.bookingdates.checkout).to.eql(pm.collectionVariables.get(\"putCheckout\")); });",
+              "pm.test(\"Necessidades atualizadas dinamicamente\", function () { pm.expect(responseData.additionalneeds).to.eql(pm.collectionVariables.get(\"putAdditionalNeeds\")); });",
               "})();"
             ],
             "type": "text/javascript"
@@ -225,6 +229,27 @@
         }
       ],
       "name": "Update booking"
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/booking/{{bookingId}}",
+        "header": [{ "key": "Accept", "value": "application/json" }]
+      },
+      "event": [{
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "(function () {",
+            "pm.test('Status é 200 após atualização', function () { pm.response.to.have.status(200); });",
+            "const data = pm.response.json();",
+            "pm.test('GET retorna os dados atualizados pelo PUT', function () { pm.expect(data.firstname).to.eql(pm.collectionVariables.get('putFirstName')); pm.expect(data.lastname).to.eql(pm.collectionVariables.get('putLastName')); pm.expect(data.totalprice).to.eql(Number(pm.collectionVariables.get('putTotalPrice'))); pm.expect(data.depositpaid).to.eql(pm.collectionVariables.get('putDepositPaid') === 'true'); pm.expect(data.bookingdates.checkin).to.eql(pm.collectionVariables.get('putCheckin')); pm.expect(data.bookingdates.checkout).to.eql(pm.collectionVariables.get('putCheckout')); pm.expect(data.additionalneeds).to.eql(pm.collectionVariables.get('putAdditionalNeeds')); });",
+            "})();"
+          ]
+        },
+        "listen": "test"
+      }],
+      "name": "Get booking after update"
     },
     {
       "request": {
@@ -276,6 +301,36 @@
             "type": "text/javascript"
           },
           "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Get booking - cenários de ID inválido ou inexistente",
+      "item": [
+        {
+          "name": "ID inexistente retorna 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/booking/999999999", "header": [{ "key": "Accept", "value": "application/json" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID inexistente retorna 404', function () { pm.response.to.have.status(404); });"] } }]
+        },
+        {
+          "name": "ID texto retorna 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/booking/abc", "header": [{ "key": "Accept", "value": "application/json" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID textual inválido retorna 404', function () { pm.response.to.have.status(404); });"] } }]
+        },
+        {
+          "name": "ID zero retorna 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/booking/0", "header": [{ "key": "Accept", "value": "application/json" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID zero retorna 404', function () { pm.response.to.have.status(404); });"] } }]
+        },
+        {
+          "name": "ID negativo retorna 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/booking/-1", "header": [{ "key": "Accept", "value": "application/json" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID negativo retorna 404', function () { pm.response.to.have.status(404); });"] } }]
+        },
+        {
+          "name": "ID malformado retorna 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/booking/12abc", "header": [{ "key": "Accept", "value": "application/json" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID malformado retorna 404', function () { pm.response.to.have.status(404); });"] } }]
         }
       ]
     }
