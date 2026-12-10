@@ -329,7 +329,7 @@
         },
         {
           "name": "ID malformado retorna 404",
-          "request": { "method": "GET", "url": "{{baseUrl}}/booking/12abc", "header": [{ "key": "Accept", "value": "application/json" }] },
+          "request": { "method": "GET", "url": "{{baseUrl}}/booking/abc12", "header": [{ "key": "Accept", "value": "application/json" }] },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID malformado retorna 404', function () { pm.response.to.have.status(404); });"] } }]
         }
       ]
